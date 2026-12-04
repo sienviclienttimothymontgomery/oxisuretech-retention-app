@@ -28,8 +28,8 @@ type UserProfile = {
 };
 
 export const metadata = {
-  title: "Admin Panel — OxiSure Tech",
-  description: "Manage users and view analytics for OxiSure Tech.",
+  title: "Admin Panel — OxiSureTech Solutions",
+  description: "Manage users and view analytics for OxiSureTech Solutions.",
 };
 
 export default async function WebAdminDashboard() {
@@ -62,8 +62,8 @@ export default async function WebAdminDashboard() {
   const nonAdmin = users.filter((u) => !u.is_admin);
   const total = nonAdmin.length;
   const onboarded = nonAdmin.filter((u) => u.onboarding_completed).length;
-  const selfUsers = users.filter((u) => u.user_type === "self").length;
-  const caregiverUsers = users.filter((u) => u.user_type === "caregiver").length;
+  const selfUsers = nonAdmin.filter((u) => u.user_type === "self").length;
+  const caregiverUsers = nonAdmin.filter((u) => u.user_type === "caregiver").length;
 
   // ── Display name ──
   const rawName = user.email?.split("@")[0] || "Admin";
@@ -122,13 +122,13 @@ export default async function WebAdminDashboard() {
           >
             <Image
               src="/logo-icon.png"
-              alt="OxiSureTech"
+              alt="OxiSureTech Solutions"
               width={32}
               height={32}
               className="h-8 w-8 object-contain"
             />
             <span className="text-base font-bold text-[#1B365D] tracking-tight hidden sm:inline">
-              OxiSureTech
+              OxiSure<span className="text-[#0EA5E9]">Tech</span> Solutions
             </span>
           </Link>
 
@@ -476,7 +476,7 @@ export default async function WebAdminDashboard() {
       {/* ── Footer ── */}
       <footer className="border-t border-[#E2E8F0] bg-white">
         <div className="flex items-center justify-between px-6 lg:px-10 py-4 text-xs text-[#94A3B8]">
-          <p>© 2026 OxiSure Tech Solutions</p>
+          <p>© 2026 OxiSureTech Solutions</p>
           <div className="flex gap-4">
             <a
               href="https://oxisuretechsolutions.com"

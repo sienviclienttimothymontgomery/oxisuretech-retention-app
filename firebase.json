@@ -1,13 +1,18 @@
 {
-  "hosting": {
-    "source": "apps/web",
-    "ignore": [
-      "firebase.json",
-      "**/.*",
-      "**/node_modules/**"
-    ],
-    "frameworksBackend": {
-      "region": "us-central1"
+  "apphosting": [
+    {
+      "backendId": "oxisuretech-web",
+      "rootDir": "apps/web",
+      "ignore": [
+        "node_modules",
+        ".git",
+        ".next",
+        "apps/web/.next",
+        "apps/web/node_modules",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        ".firebase"
+      ]
     }
-  }
+  ]
 }

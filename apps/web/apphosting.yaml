@@ -1,0 +1,18 @@
+runConfig:
+  minInstances: 0
+  maxInstances: 10
+  concurrency: 80
+  cpu: 1
+  memoryMiB: 512
+
+env:
+  - variable: NEXT_PUBLIC_SUPABASE_URL
+    value: https://hoqzujbwyphxzikuknsk.supabase.co
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_SUPABASE_ANON_KEY
+    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhvcXp1amJ3eXBoeHppa3VrbnNrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3OTg1NzEsImV4cCI6MjA5NzM3NDU3MX0.eV_-HOpK427PLZTN6O_aaY09EEGxs4NctElrzU4DzG4
+    availability:
+      - BUILD
+      - RUNTIME

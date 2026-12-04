@@ -25,6 +25,12 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@oxisuretech/core": [
+        "../../packages/core"
+      ],
+      "@oxisuretech/types": [
+        "../../packages/types"
       ]
     }
   },

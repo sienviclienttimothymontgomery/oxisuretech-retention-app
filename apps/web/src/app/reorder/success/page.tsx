@@ -1,65 +1,86 @@
-"use client";
-
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { RotateCcw, LayoutDashboard, CheckCircle, Package, Calendar, ArrowRight } from "lucide-react";
-import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
+import { RotateCcw, LayoutDashboard, CheckCircle, Package, Calendar } from "lucide-react";
 
-export default function ReorderSuccessPage() {
+export default async function ReorderSuccessPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ qty?: string; days?: string }>;
+}) {
+  const resolved = await searchParams;
+  const qty = Math.min(12, Math.max(1, parseInt(resolved.qty || "1", 10) || 1));
+  const intervalDays = Math.max(30, parseInt(resolved.days || "90", 10) || 90);
+
+  const nextSwap = new Date();
+  nextSwap.setDate(nextSwap.getDate() + intervalDays);
+  const nextSwapStr = nextSwap.toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#F0F4F8] via-[#E8F0FE] to-[#F0F4F8] flex items-center justify-center">
       <div className="w-full max-w-xl mx-auto px-6 py-12">
-        {/* Logo */}
         <header className="flex items-center justify-center mb-8">
-          <Image src="/logo.png" alt="OxiSure Tech" width={200} height={60} className="h-12 w-auto" />
+          <Image
+            src="/logo.png"
+            alt="OxiSureTech Solutions"
+            width={200}
+            height={60}
+            priority
+            className="h-12 w-auto mix-blend-multiply"
+          />
         </header>
 
-        {/* Success card */}
-        <div className="bg-white rounded-2xl border border-[var(--color-border)] shadow-lg p-8 text-center">
-          {/* Animated check */}
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-lg p-8 text-center">
           <div className="w-20 h-20 rounded-full bg-emerald-50 flex items-center justify-center mx-auto mb-5 animate-fade-up">
-            <CheckCircle size={44} className="text-emerald-500" />
+            <CheckCircle size={44} className="text-emerald-600" />
           </div>
 
-          <h1 className="text-2xl font-extrabold text-[var(--color-text)] mb-2 animate-fade-up" style={{ animationDelay: '100ms' }}>
-            Order Placed! 🎉
+          <h1 className="text-2xl font-extrabold text-[#0F172A] mb-2">
+            Order Saved &amp; Tracker Reset
           </h1>
-          <p className="text-sm text-[var(--color-text-secondary)] mb-6 animate-fade-up" style={{ animationDelay: '150ms' }}>
-            Your tubing is on the way. We&apos;ve automatically reset your replacement countdown.
+          <p className="text-sm text-[#475569] mb-6">
+            Your order has been added to <strong>My Orders</strong> and your replacement
+            countdown has been saved to your account.
           </p>
 
-          {/* Cycle reset info */}
-          <div className="bg-[var(--color-bg-subtle)] rounded-xl p-5 text-left mb-6 animate-fade-up" style={{ animationDelay: '200ms' }}>
+          <div className="bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] p-5 text-left mb-6">
             <div className="flex items-center gap-2 mb-4">
-              <RotateCcw size={16} className="text-[var(--color-primary)]" />
-              <span className="font-semibold text-sm text-[var(--color-text)]">Cycle Reset</span>
+              <RotateCcw size={16} className="text-[#1B365D]" />
+              <span className="font-semibold text-sm text-[#0F172A]">Cycle Reset</span>
             </div>
             <div className="space-y-3">
               {[
-                { icon: Calendar, label: "New replacement date", value: "30 days from now", color: "text-[var(--color-text)]" },
-                { icon: Package, label: "Qty ordered", value: "1 tube", color: "text-[var(--color-text)]" },
-              ].map(({ icon: Icon, label, value, color }) => (
-                <div key={label} className="flex items-center justify-between">
+                { icon: Calendar, label: "Next replacement date", value: nextSwapStr },
+                {
+                  icon: Package,
+                  label: "Supply updated to",
+                  value: `${qty} ${qty === 1 ? "pack" : "packs"} (${qty * intervalDays} days)`,
+                },
+              ].map(({ icon: Icon, label, value }) => (
+                <div key={label} className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-2">
-                    <Icon size={14} className="text-[var(--color-text-muted)]" />
-                    <span className="text-sm text-[var(--color-text-secondary)]">{label}</span>
+                    <Icon size={15} className="text-[#64748B]" />
+                    <span className="text-sm text-[#475569]">{label}</span>
                   </div>
-                  <span className={`text-sm font-semibold ${color}`}>{value}</span>
+                  <span className="text-sm font-semibold text-[#0F172A]">{value}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* CTA */}
-          <div className="space-y-3 animate-fade-up" style={{ animationDelay: '300ms' }}>
-            <Link href="/web/dashboard" className="block">
-              <Button variant="primary" size="lg" fullWidth icon={<LayoutDashboard size={18} />}>
-                Go to Dashboard
-              </Button>
+          <div className="space-y-3">
+            <Link
+              href="/web/dashboard"
+              className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-[#1B365D] hover:bg-[#2A4A7F] text-white font-semibold text-base shadow-md transition-all min-h-[56px]"
+            >
+              <LayoutDashboard size={18} />
+              Go to Dashboard
             </Link>
-            <p className="text-xs text-[var(--color-text-muted)]">
+            <p className="text-xs text-[#64748B]">
               We&apos;ll remind you when it&apos;s time for your next replacement.
             </p>
           </div>

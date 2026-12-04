@@ -10,7 +10,7 @@ export default function AppLogin() {
       </header>
       <div className="w-full max-w-sm text-center mb-8">
         <h1 className="text-2xl font-semibold mb-2">Welcome Back</h1>
-        <p className="text-[var(--color-text-muted)]">Sign in to your OxiSure account.</p>
+        <p className="text-[var(--color-text-muted)]">Sign in to your OxiSureTech Solutions account.</p>
       </div>
       <LoginForm type="app" redirectTo="/app/dashboard" />
       <Link

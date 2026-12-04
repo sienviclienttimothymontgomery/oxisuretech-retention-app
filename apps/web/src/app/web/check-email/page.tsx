@@ -29,7 +29,7 @@ export default function WebCheckEmailPage() {
           <div className="space-y-3">
             <div className="flex items-start gap-3">
               <span className="w-6 h-6 rounded-full bg-[var(--color-primary)]/10 flex items-center justify-center text-xs font-bold text-[var(--color-primary)] shrink-0">1</span>
-              <p className="text-sm text-[var(--color-text-secondary)]">Open the email from <strong>OxiSure Tech</strong></p>
+              <p className="text-sm text-[var(--color-text-secondary)]">Open the email from <strong>OxiSureTech Solutions</strong></p>
             </div>
             <div className="flex items-start gap-3">
               <span className="w-6 h-6 rounded-full bg-[var(--color-primary)]/10 flex items-center justify-center text-xs font-bold text-[var(--color-primary)] shrink-0">2</span>

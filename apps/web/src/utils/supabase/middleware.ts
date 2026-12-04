@@ -1,34 +1,10 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-function getRedirectUrl(request: NextRequest, pathname: string) {
-  const url = request.nextUrl.clone()
-  url.pathname = pathname
-  
-  const forwardedHost = request.headers.get('x-forwarded-host')
-  if (forwardedHost) {
-    url.host = forwardedHost
-    const forwardedProto = request.headers.get('x-forwarded-proto')
-    if (forwardedProto) {
-      url.protocol = forwardedProto.endsWith(':') ? forwardedProto : `${forwardedProto}:`
-    }
-  }
-  return url
-}
-
 export async function updateSession(request: NextRequest) {
   const isPrefetch = request.headers.get('x-middleware-prefetch') === '1'
   const path = request.nextUrl.pathname
   
-  // Resolve domain mismatch: redirect all traffic from internal hosted.app domain to custom domain
-  const host = request.headers.get('host') || ''
-  if (host.includes('hosted.app')) {
-    const url = request.nextUrl.clone()
-    url.host = 'oxisuretech-retention-app.web.app'
-    console.log(`[Middleware] 🔄 Redirecting from internal domain ${host} to custom domain ${url.host}`)
-    return NextResponse.redirect(url, 301)
-  }
-
   if (!isPrefetch) {
     console.log(`[Middleware] 🌐 Request for: ${path} (Method: ${request.method})`)
   }
@@ -43,9 +19,6 @@ export async function updateSession(request: NextRequest) {
     {
       cookieOptions: {
         name: '__session',
-        path: '/',
-        sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
       },
       cookieEncoding: 'raw',
       cookies: {
@@ -65,26 +38,23 @@ export async function updateSession(request: NextRequest) {
     }
   )
 
-  // Skip session refresh for the OAuth callback route to avoid cookie conflicts during PKCE exchange
-  const isCallbackRoute = request.nextUrl.pathname.startsWith('/auth/callback')
+  // refresh session if expired
   let user = null
+  try {
+    const { data } = await supabase.auth.getUser()
+    user = data.user
+  } catch (err) {
+    console.warn('[Middleware] Supabase auth lookup failed:', err)
+  }
 
-  if (!isCallbackRoute) {
-    if (!isPrefetch) {
-      console.log(`[Middleware] 🔑 Fetching active auth user...`)
+  // Forward stray OAuth/PKCE ?code= landed on root to /auth/callback
+  if (path === '/' && request.nextUrl.searchParams.has('code')) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/auth/callback'
+    if (!url.searchParams.has('next')) {
+      url.searchParams.set('next', '/web/dashboard')
     }
-    const {
-      data: { user: authUser },
-    } = await supabase.auth.getUser()
-    user = authUser
-
-    if (!isPrefetch) {
-      console.log(`[Middleware] 👤 Auth user result: ${user ? user.email : 'No active session'}`)
-    }
-  } else {
-    if (!isPrefetch) {
-      console.log(`[Middleware] ⏭️ Skipping session refresh for auth callback route.`)
-    }
+    return NextResponse.redirect(url)
   }
 
   // Handle Magic Link error redirects from Supabase
@@ -93,7 +63,8 @@ export async function updateSession(request: NextRequest) {
     const errorDesc = request.nextUrl.searchParams.get('error_description');
     
     if (errorCode === 'otp_expired' || errorDesc?.includes('invalid')) {
-      const url = getRedirectUrl(request, '/auth/auth-code-error')
+      const url = request.nextUrl.clone();
+      url.pathname = '/auth/auth-code-error';
       url.search = ''; // Clear search params
       return NextResponse.redirect(url);
     }
@@ -101,59 +72,57 @@ export async function updateSession(request: NextRequest) {
 
   // ROUTE PROTECTION LOGIC
   const isAppDashboard = request.nextUrl.pathname.startsWith('/app/dashboard')
-  const isAppOnboarding = request.nextUrl.pathname.startsWith('/app/user-type') || 
+  const isAppOnboarding = request.nextUrl.pathname.startsWith('/app/user-type') ||
                           request.nextUrl.pathname.startsWith('/app/confirm-product') ||
-                          request.nextUrl.pathname.startsWith('/app/quantity')
-  
+                          request.nextUrl.pathname.startsWith('/app/quantity') ||
+                          request.nextUrl.pathname.startsWith('/app/notifications')
+
   const isWebDashboard = request.nextUrl.pathname.startsWith('/web/dashboard')
+  const isWebSettings = request.nextUrl.pathname.startsWith('/web/settings')
   const isWebAdmin = request.nextUrl.pathname.startsWith('/web/admin')
   const isWebOnboarding = request.nextUrl.pathname.startsWith('/web/onboarding')
   const isWebStart = request.nextUrl.pathname === '/web/start'
   const isWebEmail = request.nextUrl.pathname === '/web/check-email'
 
-  const isAuthRoute = request.nextUrl.pathname === '/app/login' || request.nextUrl.pathname.startsWith('/auth')
-  const isPublicRoute = request.nextUrl.pathname === '/' || request.nextUrl.pathname === '/app/welcome' || isWebStart || isAuthRoute || isWebEmail
-
   if (!user && (isAppDashboard || isAppOnboarding)) {
     // protect app routes
-    const url = getRedirectUrl(request, '/app/login')
+    const url = request.nextUrl.clone()
+    url.pathname = '/app/login'
     return NextResponse.redirect(url)
   }
 
-  if (!user && (isWebDashboard || isWebAdmin || isWebOnboarding)) {
+  if (!user && (isWebDashboard || isWebSettings || isWebAdmin || isWebOnboarding)) {
     // protect web routes
-    const url = getRedirectUrl(request, '/web/start')
+    const url = request.nextUrl.clone()
+    url.pathname = '/web/start'
     return NextResponse.redirect(url)
   }
 
-  const isStarterRoute = request.nextUrl.pathname === '/' || 
-                         request.nextUrl.pathname === '/app/welcome' || 
-                         request.nextUrl.pathname === '/app/login' || 
-                         isWebStart || 
+  const isStarterRoute = request.nextUrl.pathname === '/' ||
+                         request.nextUrl.pathname === '/app/welcome' ||
+                         request.nextUrl.pathname === '/app/login' ||
+                         isWebStart ||
                          isWebEmail
 
-  // Admin routing: admins should only see /web/admin, not the regular dashboard
-  if (user && !isPrefetch && (isStarterRoute || isWebDashboard || isWebOnboarding)) {
-    const isAdminEmail = user.email === 'admin@oxisuretech.com'
-    if (isAdminEmail) {
-      console.log(`[Middleware] 👑 Admin user detected, redirecting from ${path} to /web/admin`)
-      const url = getRedirectUrl(request, '/web/admin')
+  // Root redirection for authenticated users trying to access starter pages
+  if (user && isStarterRoute) {
+    const url = request.nextUrl.clone()
+    const nextParam = request.nextUrl.searchParams.get('next')
+    if (nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//')) {
+      const [nextPath, nextQuery] = nextParam.split('?')
+      url.pathname = nextPath
+      url.search = nextQuery ? `?${nextQuery}` : ''
       return NextResponse.redirect(url)
     }
-  }
 
-  // Root redirection for authenticated (non-admin) users trying to access starter pages
-  if (user && isStarterRoute) {
-    let redirectPath = '/app/dashboard'
     // Route based on which starter page they're on, not profile path_type
     // This allows mobile-registered users to also access the web dashboard
-    if (isWebStart || isWebEmail) {
-      console.log(`[Middleware] 🔄 Authenticated user on ${path}, redirecting to /web/dashboard`)
-      redirectPath = '/web/dashboard'
+    if (isWebStart || isWebEmail || request.nextUrl.pathname === '/') {
+      url.pathname = '/web/dashboard'
     } else {
-      console.log(`[Middleware] 🔄 Authenticated user on ${path}, redirecting to /app/dashboard`)
+      url.pathname = '/app/dashboard'
     }
-    const url = getRedirectUrl(request, redirectPath)
+    url.search = ''
     return NextResponse.redirect(url)
   }
 
