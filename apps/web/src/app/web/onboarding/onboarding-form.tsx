@@ -6,6 +6,7 @@ import RadioCard from "@/components/ui/RadioCard";
 import Button from "@/components/ui/Button";
 import { submitWebOnboarding } from "@/app/actions";
 import { PRODUCT_CATALOG } from "@/utils/tracker";
+import { trackEvent } from "@/utils/ga";
 
 export default function WebOnboardingForm() {
   const [userType, setUserType] = useState<"individual" | "caregiver">("individual");
@@ -13,7 +14,17 @@ export default function WebOnboardingForm() {
   const [quantity, setQuantity] = useState(1);
 
   return (
-    <form action={submitWebOnboarding} className="space-y-6">
+    <form
+      action={submitWebOnboarding}
+      onSubmit={() => {
+        trackEvent("complete_onboarding", {
+          role: userType,
+          product_id: productId,
+          quantity,
+        });
+      }}
+      className="space-y-6"
+    >
       <input type="hidden" name="userType" value={userType} />
       <input type="hidden" name="quantity" value={quantity} />
 

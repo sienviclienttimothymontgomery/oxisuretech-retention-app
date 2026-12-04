@@ -15,6 +15,7 @@ import {
   ChevronRight,
   X,
 } from "lucide-react";
+import { trackEvent } from "@/utils/ga";
 
 const carouselSlides = [
   { src: "/product-tubing.png", alt: "OxiSureTech Solutions Premium Oxygen Tubing", label: "Premium Tubing" },
@@ -139,7 +140,10 @@ export default function LandingPage() {
                 </Link>
                 <button
                   type="button"
-                  onClick={() => setShowAppModal(true)}
+                  onClick={() => {
+                    trackEvent("app_download_modal_open", { location: "hero" });
+                    setShowAppModal(true);
+                  }}
                   className="inline-flex items-center justify-center whitespace-nowrap gap-3 px-7 py-4 bg-white hover:bg-[#F8FAFC] text-[#1B365D] font-bold rounded-2xl border-2 border-[#CBD5E1] hover:border-[#94A3B8] shadow-sm hover:shadow transition-all text-base cursor-pointer min-h-[56px]"
                 >
                   <Smartphone size={20} className="shrink-0" />
@@ -300,7 +304,10 @@ export default function LandingPage() {
             </Link>
             <button
               type="button"
-              onClick={() => setShowAppModal(true)}
+              onClick={() => {
+                trackEvent("app_download_modal_open", { location: "bottom_cta" });
+                setShowAppModal(true);
+              }}
               className="inline-flex items-center justify-center gap-3 px-8 py-4 bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold rounded-2xl transition-all text-base cursor-pointer min-h-[56px]"
             >
               <Smartphone size={20} />

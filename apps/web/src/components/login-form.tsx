@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
 import Button from '@/components/ui/Button'
 import InputField from '@/components/ui/InputField'
+import { trackEvent } from '@/utils/ga'
 
 interface LoginFormProps {
   type: 'app' | 'web'
@@ -60,6 +61,8 @@ export default function LoginForm({
             ? `${providerName} sign-in is not enabled on the website yet. If you signed up with ${providerName} in the mobile app, please continue using the mobile app or sign in via Magic Link.`
             : error.message
         )
+      } else {
+        trackEvent('login', { method: provider })
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Unable to start social sign-in.')
@@ -120,6 +123,7 @@ export default function LoginForm({
         }
       }
 
+      trackEvent('login', { method: 'magic_link' })
       router.push('/web/check-email')
       return
     } else {
@@ -135,6 +139,7 @@ export default function LoginForm({
               : error.message
           )
         } else if (data?.session) {
+          trackEvent('login', { method: 'password' })
           await new Promise((resolve) => setTimeout(resolve, 150))
           window.location.href = destination
           return
@@ -187,9 +192,11 @@ export default function LoginForm({
       } else if (data?.user?.identities?.length === 0) {
         setError('An account with this email already exists. Try signing in instead.')
       } else if (data?.session) {
+        trackEvent('sign_up', { method: 'email' })
         window.location.href = destination
         return
       } else {
+        trackEvent('sign_up', { method: 'email' })
         setMessage('Account created! Check your email to confirm, then sign in.')
       }
     } catch (err: unknown) {

@@ -16,3 +16,8 @@ env:
     availability:
       - BUILD
       - RUNTIME
+  - variable: NEXT_PUBLIC_GA_MEASUREMENT_ID
+    value: G-M9P1H6ZFTL
+    availability:
+      - BUILD
+      - RUNTIME

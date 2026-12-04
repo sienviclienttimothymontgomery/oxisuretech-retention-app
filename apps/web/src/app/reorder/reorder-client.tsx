@@ -22,6 +22,7 @@ import {
   buildShopifyVariantCartUrl,
   getProductByIdOrSku,
 } from "@/utils/tracker";
+import { trackEvent } from "@/utils/ga";
 
 interface ReorderClientProps {
   initialProductId: string;
@@ -65,6 +66,19 @@ export default function ReorderClient({
 
   const handleCheckoutClick = async () => {
     setOpenedCheckout(true);
+    trackEvent("begin_checkout", {
+      currency: "USD",
+      value: Number(estimatedTotal.toFixed(2)),
+      coupon: tier.code,
+      items: [
+        {
+          item_id: product.sku,
+          item_name: product.name,
+          price: product.price,
+          quantity,
+        },
+      ],
+    });
     if (!isAuthenticated) {
       window.open(cartUrl, "_blank", "noopener,noreferrer");
       return;
@@ -398,7 +412,18 @@ export default function ReorderClient({
                       ? "Finished checking out on Shopify?"
                       : "Already placed your reorder?"}
                   </p>
-                  <form action={confirmReorderAndReset}>
+                  <form
+                    action={confirmReorderAndReset}
+                    onSubmit={() => {
+                      trackEvent("reorder_confirmed", {
+                        currency: "USD",
+                        value: Number(estimatedTotal.toFixed(2)),
+                        item_id: product.sku,
+                        quantity,
+                        coupon: tier.code,
+                      });
+                    }}
+                  >
                     <input type="hidden" name="quantity" value={quantity} />
                     <input type="hidden" name="product_id" value={product.id} />
                     <input type="hidden" name="order_id" value={savedOrderId || ""} />
