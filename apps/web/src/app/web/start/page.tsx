@@ -2,12 +2,35 @@ import LoginForm from '@/components/login-form'
 import Link from 'next/link'
 import { Clock, Bell, PackageCheck, Shield } from 'lucide-react'
 
+async function getEnabledOAuthProviders() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  if (!url || !anonKey) return { google: true, apple: false }
+  try {
+    const res = await fetch(`${url}/auth/v1/settings`, {
+      headers: { apikey: anonKey },
+      next: { revalidate: 60 },
+    })
+    if (!res.ok) return { google: true, apple: false }
+    const data = await res.json()
+    return {
+      google: Boolean(data?.external?.google),
+      apple: Boolean(data?.external?.apple),
+    }
+  } catch {
+    return { google: true, apple: false }
+  }
+}
+
 export default async function WebStart({
   searchParams,
 }: {
   searchParams: Promise<{ mode?: string; next?: string }>
 }) {
-  const resolved = await searchParams
+  const [resolved, enabledProviders] = await Promise.all([
+    searchParams,
+    getEnabledOAuthProviders(),
+  ])
   const initialMode = resolved.mode === 'signup' ? 'signup' : 'signin'
   const nextPath = resolved.next
 
@@ -76,6 +99,7 @@ export default async function WebStart({
             initialMode={initialMode}
             redirectTo={nextPath}
             showHeader
+            enabledProviders={enabledProviders}
           />
 
           <div className="mt-8 pt-6 border-t border-[#E2E8F0]">

@@ -11,6 +11,10 @@ interface LoginFormProps {
   redirectTo?: string
   initialMode?: 'signin' | 'signup'
   showHeader?: boolean
+  enabledProviders?: {
+    google?: boolean
+    apple?: boolean
+  }
 }
 
 export default function LoginForm({
@@ -18,6 +22,7 @@ export default function LoginForm({
   redirectTo,
   initialMode = 'signin',
   showHeader = false,
+  enabledProviders = { google: true, apple: false },
 }: LoginFormProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -393,7 +398,7 @@ export default function LoginForm({
         </p>
       </div>
 
-      {formMode === 'signin' && (
+      {formMode === 'signin' && (enabledProviders.google || enabledProviders.apple) && (
         <>
           <div className="relative my-1">
             <div className="absolute inset-0 flex items-center">
@@ -407,33 +412,37 @@ export default function LoginForm({
           </div>
 
           <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={() => handleOAuthLogin('google')}
-              disabled={loading}
-              className="flex-1 flex items-center justify-center gap-2.5 py-3 px-4 bg-white border border-[#CBD5E1] rounded-xl text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC] transition-all shadow-sm cursor-pointer min-h-[48px]"
-            >
-              <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
-                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
-                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
-              </svg>
-              Google
-            </button>
+            {enabledProviders.google && (
+              <button
+                type="button"
+                onClick={() => handleOAuthLogin('google')}
+                disabled={loading}
+                className="flex-1 flex items-center justify-center gap-2.5 py-3 px-4 bg-white border border-[#CBD5E1] rounded-xl text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC] transition-all shadow-sm cursor-pointer min-h-[48px]"
+              >
+                <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
+                  <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+                  <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
+                  <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
+                </svg>
+                {enabledProviders.apple ? 'Google' : 'Continue with Google'}
+              </button>
+            )}
 
-            <button
-              type="button"
-              onClick={() => handleOAuthLogin('apple')}
-              disabled={loading}
-              className="flex-1 flex items-center justify-center gap-2.5 py-3 px-4 bg-black border border-black rounded-xl text-sm font-semibold text-white hover:bg-[#1a1a1a] transition-all shadow-sm cursor-pointer min-h-[48px]"
-            >
-              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M16.34 10.63c-.02-2.15 1.77-3.21 1.85-3.26-1-1.46-2.56-1.67-3.11-1.7-1.33-.14-2.59.78-3.27.78-.68 0-1.72-.75-2.82-.73-1.43.02-2.75.83-3.48 2.1-1.5 2.58-.38 6.4 1.07 8.5.72 1.03 1.56 2.17 2.66 2.13 1.07-.04 1.48-.69 2.78-.69 1.3 0 1.68.69 2.79.67 1.14-.02 1.88-1.06 2.58-2.09.81-1.18 1.15-2.32 1.16-2.38-.02-.01-2.2-8.5-2.21-3.33z" />
-                <path d="M14.95 6.53c.6-.72 1-1.72.89-2.72-.85.03-1.89.57-2.51 1.3-.55.63-1.02 1.66-.89 2.64.95.07 1.91-.49 2.51-1.22z" />
-              </svg>
-              Apple
-            </button>
+            {enabledProviders.apple && (
+              <button
+                type="button"
+                onClick={() => handleOAuthLogin('apple')}
+                disabled={loading}
+                className="flex-1 flex items-center justify-center gap-2.5 py-3 px-4 bg-black border border-black rounded-xl text-sm font-semibold text-white hover:bg-[#1a1a1a] transition-all shadow-sm cursor-pointer min-h-[48px]"
+              >
+                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M16.34 10.63c-.02-2.15 1.77-3.21 1.85-3.26-1-1.46-2.56-1.67-3.11-1.7-1.33-.14-2.59.78-3.27.78-.68 0-1.72-.75-2.82-.73-1.43.02-2.75.83-3.48 2.1-1.5 2.58-.38 6.4 1.07 8.5.72 1.03 1.56 2.17 2.66 2.13 1.07-.04 1.48-.69 2.78-.69 1.3 0 1.68.69 2.79.67 1.14-.02 1.88-1.06 2.58-2.09.81-1.18 1.15-2.32 1.16-2.38-.02-.01-2.2-8.5-2.21-3.33z" />
+                  <path d="M14.95 6.53c.6-.72 1-1.72.89-2.72-.85.03-1.89.57-2.51 1.3-.55.63-1.02 1.66-.89 2.64.95.07 1.91-.49 2.51-1.22z" />
+                </svg>
+                {enabledProviders.google ? 'Apple' : 'Continue with Apple'}
+              </button>
+            )}
           </div>
         </>
       )}
