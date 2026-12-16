@@ -23,7 +23,10 @@ export default function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} h-full`}>
       <body className="min-h-full flex flex-col">
-        <GoogleAnalytics measurementId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />
+        <GoogleAnalytics
+          measurementId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}
+          secondaryMeasurementId={process.env.NEXT_PUBLIC_GA_SECONDARY_MEASUREMENT_ID}
+        />
         {children}
       </body>
     </html>

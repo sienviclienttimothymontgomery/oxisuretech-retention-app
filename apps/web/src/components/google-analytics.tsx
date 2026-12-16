@@ -27,15 +27,31 @@ function RoutePageViewTracker({ measurementId }: { measurementId: string }) {
 
 export default function GoogleAnalytics({
   measurementId,
+  secondaryMeasurementId,
 }: {
   measurementId?: string;
+  secondaryMeasurementId?: string;
 }) {
-  if (!measurementId) return null;
+  const ids = Array.from(
+    new Set(
+      [measurementId, secondaryMeasurementId]
+        .flatMap((v) => (v ? v.split(",") : []))
+        .map((id) => id.trim())
+        .filter(Boolean)
+    )
+  );
+
+  if (ids.length === 0) return null;
+
+  const primaryId = ids[0];
+  const configCalls = ids
+    .map((id) => `gtag('config', '${id}', { send_page_view: true });`)
+    .join("\n          ");
 
   return (
     <>
       <Script
-        src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}
+        src={`https://www.googletagmanager.com/gtag/js?id=${primaryId}`}
         strategy="afterInteractive"
       />
       <Script id="google-analytics-init" strategy="afterInteractive">
@@ -44,11 +60,11 @@ export default function GoogleAnalytics({
           function gtag(){dataLayer.push(arguments);}
           window.gtag = gtag;
           gtag('js', new Date());
-          gtag('config', '${measurementId}', { send_page_view: true });
+          ${configCalls}
         `}
       </Script>
       <Suspense fallback={null}>
-        <RoutePageViewTracker measurementId={measurementId} />
+        <RoutePageViewTracker measurementId={primaryId} />
       </Suspense>
     </>
   );
