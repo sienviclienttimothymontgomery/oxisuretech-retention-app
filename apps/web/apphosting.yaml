@@ -21,8 +21,3 @@ env:
     availability:
       - BUILD
       - RUNTIME
-  - variable: NEXT_PUBLIC_GA_SECONDARY_MEASUREMENT_ID
-    value: G-B0E293V560
-    availability:
-      - BUILD
-      - RUNTIME
